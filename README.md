@@ -126,4 +126,4 @@ car-installer-ai-web/
 
 ## Licencia
 
-No se especifica licencia: el repositorio no tiene fichero `LICENSE`.
+MIT. Consulta el fichero [LICENSE](LICENSE).
