@@ -39,8 +39,10 @@ db = Chroma.from_documents(chunks, embeddings)
 retriever = db.as_retriever(search_kwargs={"k": 3})
 
 # Modelo via OpenRouter
-os.environ["OPENAI_API_KEY"] = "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"
-os.environ["OPENAI_API_BASE"] = "https://openrouter.ai/api/v1"
+# La clave va en backend/.env (OPENAI_API_KEY); ver README
+if not os.getenv("OPENAI_API_KEY"):
+    print("Aviso: falta OPENAI_API_KEY en backend/.env; el chat fallará hasta que la pongas")
+os.environ.setdefault("OPENAI_API_BASE", "https://openrouter.ai/api/v1")
 
 llm = ChatOpenAI(
     model="anthropic/claude-haiku-4-5",

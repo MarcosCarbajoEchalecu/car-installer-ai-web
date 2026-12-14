@@ -1,124 +1,129 @@
-# 🚗 Car Installer AI Web — Asistente Virtual RAG para Negocio Local
+<div align="center">
 
-Web profesional con asistente de IA integrado para un instalador de audio y accesorios para vehículos en Madrid. El asistente responde automáticamente consultas de precios y servicios 24/7, sin que el propietario tenga que estar pendiente del móvil mientras trabaja.
+<a href="http://147.79.117.24/"><img src="assets/home.png" alt="Web de César Ramón" width="100%" /></a>
 
-🌐 **Demo en vivo:** [http://147.79.117.24/](http://147.79.117.24/)
+# Car Installer AI Web
 
----
+**La web de un instalador de car audio con un asistente que responde precios y servicios.**
 
-## 📸 Vista previa
+Web para César Ramón, instalador de audio y accesorios para coches en Madrid.
+Su asistente RAG contesta las consultas de los clientes con la información real del negocio mientras él trabaja.
 
-![Home](assets/home.png)
-![Asistente](assets/chat.png)
+[Demo](http://147.79.117.24/) · [Backend](backend/main.py) · [Portfolio](https://marcoscarbajoechalecu.github.io/Portfolio/)
 
----
-
-## 🧠 El problema
-
-Un instalador de audio y accesorios para vehículos en Madrid (+500 instalaciones, desde 2018) recibía constantemente las mismas consultas por WhatsApp — precios, disponibilidad, servicios — mientras trabajaba en los coches. Necesitaba una solución que respondiera automáticamente a sus clientes con información real y precisa, sin alucinaciones ni respuestas genéricas.
-
-## ✅ La solución
-
-Web profesional con asistente de IA embebido basado en arquitectura **RAG (Retrieval-Augmented Generation)** — el asistente responde exclusivamente basándose en la base de conocimiento del negocio, garantizando precisión y coherencia en cada respuesta.
+</div>
 
 ---
 
-## ⚙️ Arquitectura
+## Por qué
+
+César recibía por WhatsApp las mismas preguntas una y otra vez (precios, servicios, zonas) mientras estaba con las manos dentro de un coche. Necesitaba algo que respondiera por él con sus precios reales, no con respuestas genéricas.
+
+La web presenta el negocio y trae un chat que solo usa la base de conocimiento de César. Si no sabe algo, manda al cliente a su teléfono.
+
+## Cómo funciona
 
 ```
-Cliente → React 18 (Netlify/VPS)
-           ↓
-        FastAPI (Railway/VPS)
-           ↓
-        LangChain Agent
-           ↓
-     ChromaDB (Vector Store)
-     HuggingFace Embeddings
-           ↓
-     Claude Haiku (OpenRouter API)
-           ↓
-        Respuesta al cliente
+React (chat) → POST /chat → FastAPI → LangChain → ChromaDB → Claude Haiku (OpenRouter) → respuesta
 ```
 
----
+1. Al arrancar, el backend lee `backend/conocimiento.txt` (servicios, precios, zonas y contacto) y lo parte en fragmentos de 500 caracteres.
+2. Calcula los embeddings con HuggingFace (`paraphrase-multilingual-MiniLM-L12-v2`) y los guarda en ChromaDB.
+3. Para cada mensaje recupera los 3 fragmentos más cercanos.
+4. Claude Haiku, vía OpenRouter, responde con ese contexto: en español, en texto plano y sin inventar precios.
 
-## 🛠️ Stack técnico
+<p align="center">
+  <img src="assets/chat.png" alt="Asistente de la web" width="70%" />
+</p>
 
-| Capa | Tecnología |
-|---|---|
-| Frontend | React 18 + Tailwind CSS |
-| Backend | FastAPI + Python |
-| Orquestación IA | LangChain |
-| Base vectorial | ChromaDB |
-| Embeddings | HuggingFace `paraphrase-multilingual-MiniLM-L12-v2` |
-| LLM | Claude Haiku vía OpenRouter API |
-| Despliegue | VPS propio con Dokploy |
+## Funcionalidades
 
----
+- **Asistente RAG** que responde con los precios y servicios reales del negocio.
+- **Embeddings multilingües**: encuentra la respuesta aunque el cliente lo pregunte con otras palabras.
+- **Respuesta segura** si no sabe algo: remite al teléfono de César en lugar de improvisar.
+- **Web completa del negocio**: servicios, galería de trabajos, zona de cobertura, cómo trabaja y contacto por WhatsApp.
+- **Contenedores Docker** para frontend y backend, desplegados con Dokploy en un VPS propio.
 
-## 🚀 Características principales
+## Stack
 
-- **RAG end-to-end** — pipeline completo de ingesta, embeddings, recuperación semántica y generación
-- **Embeddings multilingües** — búsqueda semántica independientemente de cómo formule la pregunta el usuario
-- **Sin alucinaciones** — el asistente responde solo con información del negocio o indica que no tiene esa información
-- **Chat embebido** — integrado directamente en la web, sin redirigir a plataformas externas
-- **Despliegue en VPS propio** con Dokploy para disponibilidad continua
+- **React 18 + Vite**: frontend de la web y del chat.
+- **Tailwind CSS**: estilos.
+- **FastAPI**: API del asistente (`POST /chat`).
+- **LangChain**: cadena RAG que une recuperación, prompt y modelo.
+- **ChromaDB**: base vectorial en memoria.
+- **HuggingFace Embeddings**: modelo multilingüe de sentence-transformers.
+- **Claude Haiku vía OpenRouter**: el modelo que redacta la respuesta.
+- **Docker + Dokploy**: despliegue en VPS propio, con Nginx sirviendo el frontend.
 
----
+## Primeros pasos
 
-## 📁 Estructura del proyecto
+Necesitas Node.js 20, Python 3.13 (las versiones de los Dockerfile) y una clave de OpenRouter.
 
-```
-car-installer-ai-web/
-├── frontend/          # React 18 + Tailwind CSS
-│   ├── src/
-│   │   ├── components/
-│   │   └── App.jsx
-│   └── package.json
-├── backend/           # FastAPI + LangChain
-│   ├── main.py
-│   ├── rag/
-│   │   ├── ingest.py      # Carga y procesamiento de documentos
-│   │   ├── retriever.py   # ChromaDB + embeddings
-│   │   └── chain.py       # LangChain agent
-│   └── requirements.txt
-└── assets/            # Capturas de pantalla
-```
-
----
-
-## 🔧 Instalación local
-
-### Requisitos
-- Python 3.10+
-- Node.js 18+
-- API key de OpenRouter
-
-### Backend
 ```bash
+# Clona el repo
+git clone https://github.com/MarcosCarbajoEchalecu/car-installer-ai-web.git
+cd car-installer-ai-web
+
+# Frontend
+npm install
+npm run dev
+
+# Backend (en otra terminal)
 cd backend
+python -m venv venv
+source venv/bin/activate
 pip install -r requirements.txt
 uvicorn main:app --reload
 ```
 
-### Frontend
-```bash
-cd frontend
-npm install
-npm run dev
-```
+Crea `backend/.env` con tu clave de OpenRouter (está en `.gitignore`):
 
-### Variables de entorno
 ```env
-OPENROUTER_API_KEY=tu_api_key
+OPENAI_API_KEY=tu_clave_de_openrouter
+OPENAI_API_BASE=https://openrouter.ai/api/v1
 ```
 
----
+El chat llama a la URL de producción. Para probarlo en local, cambia la URL de `fetch` en `src/components/ChatBot.jsx` por `http://localhost:8000/chat`.
 
-## 👤 Autor
+## Comandos
 
-**Marcos Carbajo Echalecu** — AI Engineer & Automation Specialist
+| Comando | Acción |
+| --- | --- |
+| `npm install` | Instala las dependencias del frontend |
+| `npm run dev` | Arranca Vite en `localhost:5173` |
+| `npm run build` | Genera la web en `./dist/` |
+| `npm run preview` | Sirve la build en local |
+| `uvicorn main:app --reload` | Arranca la API en `localhost:8000` (desde `backend/`) |
+| `docker build -f Dockerfile.frontend -t cr-web .` | Imagen del frontend con Nginx |
+| `docker build -t cr-api backend` | Imagen del backend |
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-marcos--carbajo-blue?logo=linkedin)](https://linkedin.com/in/marcos-carbajo)
-[![GitHub](https://img.shields.io/badge/GitHub-MarcosCarbajoEchalecu-black?logo=github)](https://github.com/MarcosCarbajoEchalecu)
-[![Portfolio](https://img.shields.io/badge/Portfolio-ver-orange)](https://marcoscarbajoechalecu.github.io/Portfolio/)
+## Estructura del proyecto
+
+```
+car-installer-ai-web/
+├── src/
+│   ├── components/            # Secciones de la web y ChatBot.jsx
+│   ├── constants.js           # WhatsApp y teléfono de contacto
+│   └── App.jsx
+├── public/                    # Logo y fotos de trabajos
+├── backend/
+│   ├── main.py                # API FastAPI + cadena RAG
+│   ├── conocimiento.txt       # Base de conocimiento del negocio (edítala aquí)
+│   ├── requirements.txt
+│   └── Dockerfile
+├── assets/                    # Capturas para este README
+├── Dockerfile.frontend        # Build de Vite servida con Nginx
+├── nginx.conf
+└── package.json
+```
+
+## Autor
+
+**Marcos Carbajo Echalecu**
+
+- LinkedIn: [marcos-carbajo](https://www.linkedin.com/in/marcos-carbajo)
+- Portfolio: [marcoscarbajoechalecu.github.io/Portfolio](https://marcoscarbajoechalecu.github.io/Portfolio/)
+
+## Licencia
+
+No se especifica licencia: el repositorio no tiene fichero `LICENSE`.
